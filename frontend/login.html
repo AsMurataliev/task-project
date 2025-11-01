@@ -1,0 +1,34 @@
+<div class="login-container">
+    <div class="login-form">
+        <h2 id="login-title">Вход в систему</h2>
+        <form id="auth-form">
+            <div class="form-group" id="name-group" style="display: none;">
+                <label for="full_name">Полное имя:</label>
+                <input type="text" id="full_name" name="full_name">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Пароль:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <span id="submit-text">Войти</span>
+            </button>
+        </form>
+        
+        <div class="auth-switch">
+            <span id="switch-text">Нет аккаунта?</span>
+            <button onclick="toggleAuthMode()" class="btn-link" id="switch-btn">
+                Зарегистрироваться
+            </button>
+        </div>
+        
+        <div id="auth-message" class="message"></div>
+    </div>
+</div>

@@ -1,0 +1,147 @@
+<div class="project-page">
+    <div class="project-header">
+        <div class="project-info">
+            <h2 id="project-title">Название проекта</h2>
+            <p id="project-description">Описание проекта</p>
+        </div>
+        <div class="project-actions">
+            <button class="btn btn-secondary" onclick="loadDashboard()">
+                ← Назад к проектам
+            </button>
+            <button class="btn btn-primary" onclick="showCreateTaskModal()">
+                + Новая задача
+            </button>
+        </div>
+    </div>
+
+    <!-- Доска задач -->
+    <div class="kanban-board">
+        <div class="kanban-column" data-status="todo">
+            <div class="column-header">
+                <h3>К выполнению</h3>
+                <span class="task-count" id="todo-count">0</span>
+            </div>
+            <div class="tasks-list" id="todo-tasks" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <!-- Задачи со статусом TODO -->
+            </div>
+        </div>
+
+        <div class="kanban-column" data-status="in_progress">
+            <div class="column-header">
+                <h3>В работе</h3>
+                <span class="task-count" id="in-progress-count">0</span>
+            </div>
+            <div class="tasks-list" id="in-progress-tasks" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <!-- Задачи со статусом IN_PROGRESS -->
+            </div>
+        </div>
+
+        <div class="kanban-column" data-status="done">
+            <div class="column-header">
+                <h3>Выполнено</h3>
+                <span class="task-count" id="done-count">0</span>
+            </div>
+            <div class="tasks-list" id="done-tasks" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <!-- Задачи со статусом DONE -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Онлайн пользователи -->
+    <div class="online-users">
+        <h4>Онлайн в проекте</h4>
+        <div class="users-list" id="online-users">
+            <!-- Список онлайн пользователей -->
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно создания задачи -->
+<div id="create-task-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Создать задачу</h3>
+            <button class="close-btn" onclick="closeCreateTaskModal()">&times;</button>
+        </div>
+        <form id="create-task-form">
+            <div class="form-group">
+                <label for="task-title">Название задачи:</label>
+                <input type="text" id="task-title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="task-description">Описание:</label>
+                <textarea id="task-description" name="description" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="task-assignee">Исполнитель:</label>
+                <select id="task-assignee" name="assignee_id">
+                    <option value="">Не назначен</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeCreateTaskModal()">
+                    Отмена
+                </button>
+                <button type="submit" class="btn btn-primary">Создать задачу</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модальное окно просмотра задачи -->
+<div id="task-details-modal" class="modal" style="display: none;">
+    <div class="modal-content large">
+        <div class="modal-header">
+            <h3 id="task-modal-title">Задача</h3>
+            <button class="close-btn" onclick="closeTaskDetailsModal()">&times;</button>
+        </div>
+        <div class="task-details">
+            <div class="task-main">
+                <div class="task-description" id="task-modal-description">
+                    Описание отсутствует
+                </div>
+                
+                <!-- Комментарии -->
+                <div class="comments-section">
+                    <h4>Комментарии</h4>
+                    <div class="comments-list" id="comments-list">
+                        <!-- Список комментариев -->
+                    </div>
+                    <form id="add-comment-form" class="comment-form">
+                        <textarea placeholder="Напишите комментарий..." required></textarea>
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="task-sidebar">
+                <div class="task-info">
+                    <div class="info-item">
+                        <label>Статус:</label>
+                        <select id="task-status-select">
+                            <option value="todo">К выполнению</option>
+                            <option value="in_progress">В работе</option>
+                            <option value="done">Выполнено</option>
+                        </select>
+                    </div>
+                    <div class="info-item">
+                        <label>Исполнитель:</label>
+                        <select id="task-assignee-select">
+                            <option value="">Не назначен</option>
+                        </select>
+                    </div>
+                    <div class="info-item">
+                        <label>Создана:</label>
+                        <span id="task-created-at"></span>
+                    </div>
+                </div>
+                
+                <div class="task-actions">
+                    <button class="btn btn-error" onclick="deleteCurrentTask()">
+                        Удалить задачу
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

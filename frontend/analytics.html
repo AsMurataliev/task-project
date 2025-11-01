@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналитика - TaskFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="container">
+                <h1 class="logo">TaskFlow</h1>
+                <nav class="nav">
+                    <a href="index.html">Назад</a>
+                    <span id="user-info"></span>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="container">
+                <h2>Аналитика и статистика</h2>
+                
+                <div class="analytics-section">
+                    <!-- Общая статистика -->
+                    <div class="card">
+                        <h3>Общая статистика</h3>
+                        <div id="overall-stats" class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-projects">-</div>
+                                <div class="stat-label">Проектов</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-tasks">-</div>
+                                <div class="stat-label">Задач</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="tasks-todo">-</div>
+                                <div class="stat-label">К выполнению</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="tasks-in-progress">-</div>
+                                <div class="stat-label">В работе</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="tasks-done">-</div>
+                                <div class="stat-label">Выполнено</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Выбор проекта для детальной аналитики -->
+                    <div class="card">
+                        <h3>Детальная статистика по проекту</h3>
+                        <div class="form-group">
+                            <label>Выберите проект:</label>
+                            <select id="project-select" class="form-control">
+                                <option value="">Выберите проект...</option>
+                            </select>
+                        </div>
+                        <div id="project-analytics" style="display:none;">
+                            <div class="stats-grid" id="project-stats">
+                                <!-- Статистика проекта -->
+                            </div>
+                            <div id="completion-rate" class="completion-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2025 TaskFlow. Учебный проект.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Загрузка общей статистики
+        async function loadOverallStats() {
+            try {
+                const response = await fetch('/api/analytics/stats/overall', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if (!response.ok) throw new Error('Ошибка загрузки статистики');
+                
+                const stats = await response.json();
+                
+                document.getElementById('total-projects').textContent = stats.activity?.total_projects || 0;
+                document.getElementById('total-tasks').textContent = stats.activity?.total_tasks || 0;
+                document.getElementById('tasks-todo').textContent = stats.activity?.task_status_counts?.todo || 0;
+                document.getElementById('tasks-in-progress').textContent = stats.activity?.task_status_counts?.in_progress || 0;
+                document.getElementById('tasks-done').textContent = stats.activity?.task_status_counts?.done || 0;
+            } catch (error) {
+                console.error('Ошибка:', error);
+            }
+        }
+
+        // Загрузка проектов
+        async function loadProjects() {
+            try {
+                const response = await fetch('/api/projects/', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if (!response.ok) throw new Error('Ошибка загрузки проектов');
+                
+                const projects = await response.json();
+                const select = document.getElementById('project-select');
+                select.innerHTML = '<option value="">Выберите проект...</option>';
+                
+                projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project.id;
+                    option.textContent = project.title;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Ошибка:', error);
+            }
+        }
+
+        // Загрузка статистики проекта
+        async function loadProjectStats(projectId) {
+            try {
+                const response = await fetch(`/api/analytics/stats/project/${projectId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if (!response.ok) throw new Error('Ошибка загрузки статистики проекта');
+                
+                const stats = await response.json();
+                document.getElementById('project-analytics').style.display = 'block';
+                document.getElementById('project-stats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.total_tasks}</div>
+                        <div class="stat-label">Всего задач</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.status_counts.todo}</div>
+                        <div class="stat-label">К выполнению</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.status_counts.in_progress}</div>
+                        <div class="stat-label">В работе</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.status_counts.done}</div>
+                        <div class="stat-label">Выполнено</div>
+                    </div>
+                `;
+                
+                // Прогресс бар
+                document.getElementById('completion-rate').innerHTML = `
+                    <div style="background: #e2e8f0; border-radius: 10px; height: 30px; overflow: hidden;">
+                        <div style="background: #10b981; height: 100%; width: ${stats.completion_rate}%; 
+                                    display: flex; align-items: center; justify-content: center; 
+                                    color: white; font-weight: bold;">
+                            ${stats.completion_rate}%
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Ошибка:', error);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('project-select').addEventListener('change', (e) => {
+            if (e.target.value) {
+                loadProjectStats(e.target.value);
+            }
+        });
+
+        // Инициализация
+        loadOverallStats();
+        loadProjects();
+    </script>
+</body>
+</html>
+

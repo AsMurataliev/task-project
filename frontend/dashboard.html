@@ -1,0 +1,58 @@
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h2>Мои проекты</h2>
+        <button class="btn btn-primary" onclick="showCreateProjectModal()">
+            + Новый проект
+        </button>
+    </div>
+
+    <div class="projects-grid" id="projects-grid">
+        <!-- Проекты будут загружаться здесь -->
+        <div class="loading">Загрузка проектов...</div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="stats-section">
+        <h3>Статистика</h3>
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-projects">0</div>
+                <div class="stat-label">Всего проектов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-tasks">0</div>
+                <div class="stat-label">Всего задач</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completed-tasks">0</div>
+                <div class="stat-label">Выполнено</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно создания проекта -->
+<div id="create-project-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Создать новый проект</h3>
+            <button class="close-btn" onclick="closeCreateProjectModal()">&times;</button>
+        </div>
+        <form id="create-project-form">
+            <div class="form-group">
+                <label for="project-title">Название проекта:</label>
+                <input type="text" id="project-title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="project-description">Описание:</label>
+                <textarea id="project-description" name="description" rows="3"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeCreateProjectModal()">
+                    Отмена
+                </button>
+                <button type="submit" class="btn btn-primary">Создать проект</button>
+            </div>
+        </form>
+    </div>
+</div>
